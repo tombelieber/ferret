@@ -20,7 +20,7 @@ use ferret::monitor_service;
 use ferret::process::{DockerContext, HeatSource, ProcessSample};
 use ferret::render::SystemSummary;
 use ferret::tui::TuiKey;
-use ferret::{process, render, thermal, tui};
+use ferret::{process, render, thermal, tui, update_check};
 
 fn main() {
     if let Err(error) = run() {
@@ -130,6 +130,16 @@ fn run() -> io::Result<()> {
         }
         let mut last_advisor_refresh = Instant::now();
         let mut signal_backend = SysinfoSignalBackend::new();
+        let update_rx = if options.logging {
+            let boot_summary = SystemSummary::current();
+            update_check::spawn_interactive_check(
+                hydrate_dir.clone(),
+                boot_summary.memory_total_bytes,
+            )
+        } else {
+            None
+        };
+        let mut update_announced = false;
         let _terminal = TerminalSession::enter()?;
         draw_loading()?;
         thread::sleep(MINIMUM_SAMPLE_INTERVAL);
@@ -158,6 +168,13 @@ fn run() -> io::Result<()> {
             }
             app.set_gpu(summary.gpu);
             app.update(samples, &docker_context, thermal, options.live_limit());
+            if !update_announced
+                && let Some(rx) = &update_rx
+                && let Ok(notice) = rx.try_recv()
+            {
+                app.set_notice(notice.message);
+                update_announced = true;
+            }
             draw(&app, &summary, color)?;
 
             loop {

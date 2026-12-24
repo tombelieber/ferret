@@ -111,6 +111,10 @@ impl DashboardApp {
         &self.tui
     }
 
+    pub fn set_notice(&mut self, notice: String) {
+        self.tui.record_notice(notice);
+    }
+
     pub fn thermal(&self) -> &ThermalState {
         &self.thermal
     }

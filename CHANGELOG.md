@@ -2,6 +2,11 @@
 
 All notable changes to Ferret are documented here.
 
+## [1.0.1] — 2026-12-25
+
+- **Transparent, zero-PII 24h update check (interactive TUI only):** At most one non-blocking version check per 24h (`v`, `arch`, `macos` major, coarse `ram` bucket, `mon` flag; zero UUID/IP/PII, 0 new Cargo deps) with `DO_NOT_TRACK=1` / `FERRET_NO_UPDATE_CHECK=1` opt-out; `com.ferret.monitor` and `--once` remain 100% offline.
+- **Always-On Flight Recorder framing & short installer:** Updated README positioning and added `https://tomtang3.ai/ferret/install.sh` (alongside the direct GitHub raw mirror).
+
 ## [1.0.0] — 2026-12-24
 
 First public stable release under the **MIT License**.

@@ -5,9 +5,9 @@
   </picture>
 </p>
 
-<h3 align="center">Time-Machine &amp; AI-Agent Hardware X-Ray for macOS — find what's heating your Mac in one frame, see why over 24h, and stop runaway workloads safely.</h3>
+<h3 align="center">Always-On Flight Recorder &amp; AI-Agent Hardware X-Ray for macOS — find what's heating your Mac in one frame, see why across continuous background logs, and stop runaway workloads safely.</h3>
 
-<p align="center">1.7 MB native Rust binary &middot; Root-free <code>IOKit</code> GPU &amp; <code>WindowServer</code> CPU &middot; <code>0.0%</code> idle 24h monitor</p>
+<p align="center">1.7 MB native Rust binary &middot; Root-free <code>IOKit</code> GPU &amp; <code>WindowServer</code> CPU &middot; <code>0.0%</code> idle always-on monitor</p>
 
 <p align="center">
   <a href="#quickstart">Quickstart</a> &middot;
@@ -83,8 +83,10 @@ Requires macOS (Apple Silicon `arm64` or Intel `x86_64`).
 ### Option 1 — One-Line Installer (Prebuilt Binary + SHA-256 Verification, No Rust Needed)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/tombelieber/ferret/main/install.sh | bash
+curl -fsSL https://tomtang3.ai/ferret/install.sh | bash
 ```
+
+*(Direct GitHub raw mirror: `curl -fsSL https://raw.githubusercontent.com/tombelieber/ferret/main/install.sh | bash`)*
 
 ### Option 2 — Homebrew Formula
 
@@ -95,7 +97,7 @@ brew install --formula https://raw.githubusercontent.com/tombelieber/ferret/main
 ### Option 3 — Cargo (Rust 1.88+)
 
 ```bash
-cargo install --git https://github.com/tombelieber/ferret.git --tag v1.0.0 --locked
+cargo install --git https://github.com/tombelieber/ferret.git --tag v1.0.1 --locked
 ```
 
 ### First 30 seconds
@@ -185,7 +187,7 @@ ferret logs --last 3                     # local-time summary, heat episodes, CP
 
 - **Low-priority finite cycles:** `com.ferret.monitor` runs finite 24-hour `ferret record --duration 86400` cycles (`Nice=10`, `LowPriorityIO=true`, `ProcessType=Background`). When one cycle completes, `launchd` starts the next finite cycle with zero memory drift.
 - **Bounded private storage:** Stored exclusively in `~/Library/Logs/Ferret` (`0700` dir, `0600` files, no-follow symlink checks, single-writer lock). Rotates strictly its own validated journals at `4 MiB`/segment, max `16` segments (`64 MiB`), `7`-day retention (`~5.5–6.4 KiB`/sample → `~29–33h` at 10s).
-- **Zero secret leakage:** Command arguments, full working directories, environment variables, and owner UIDs are never persisted to logs or copied to the clipboard. Historical logs grant **no stop authority**.
+- **Zero secret leakage & transparent update check:** Command arguments, full working directories, environment variables, and owner UIDs are never persisted to logs or copied to the clipboard. Historical logs grant **no stop authority**. Interactive TUI sessions perform at most one 24h non-blocking version check (`v`, `arch`, `macos` major, coarse `ram` bucket, `mon` flag; zero PII/UUID/IP) — `com.ferret.monitor` and `--once` are 100% offline. Opt out anytime with `DO_NOT_TRACK=1` or `FERRET_NO_UPDATE_CHECK=1` (details in [SECURITY.md](./SECURITY.md)).
 
 ## Architecture & Trust Contracts
 

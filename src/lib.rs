@@ -23,3 +23,4 @@ pub mod recording;
 pub mod render;
 pub mod thermal;
 pub mod tui;
+pub mod update_check;

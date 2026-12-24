@@ -1,7 +1,7 @@
 class Ferret < Formula
   desc "Time-Machine and AI-agent hardware heat X-Ray CLI for macOS"
   homepage "https://github.com/tombelieber/ferret"
-  url "https://github.com/tombelieber/ferret.git", tag: "v1.0.0"
+  url "https://github.com/tombelieber/ferret.git", tag: "v1.0.1"
   head "https://github.com/tombelieber/ferret.git", branch: "main"
   license "MIT"
 
