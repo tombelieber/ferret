@@ -1,0 +1,41 @@
+# Ferret
+
+> Root-free macOS heat-source & AI-agent workload X-Ray CLI (~1.7 MB native Rust binary). Combines live CPU + IOKit per-process GPU telemetry, frame-1 Time-Machine history hydration, a Tab-switched 24h bottleneck advisor, and exact full-fingerprint graceful stop (`SIGTERM`) confirmation.
+
+## Quick Install
+
+- Shell installer (prebuilt `darwin-arm64` / `darwin-x86_64` binary with SHA-256 verification, no Rust needed):
+  `curl -fsSL https://raw.githubusercontent.com/tombelieber/ferret/main/install.sh | bash`
+- Homebrew Formula: `brew install --formula https://raw.githubusercontent.com/tombelieber/ferret/main/Formula/ferret.rb`
+- Cargo (Rust 1.88+): `cargo install --git https://github.com/tombelieber/ferret.git --tag v1.0.0 --locked`
+
+## Commands for AI Agents (Read-Only, Non-Interactive)
+
+Always prefer the non-interactive read-only flags below when invoking Ferret from an AI agent or script:
+
+- `ferret status --once --no-log --no-color` — single live snapshot of Load, Memory, IOKit GPU utilization, top ranked CPU+GPU heat sources, anomalies (`HOT GPU`, `STUCK`, `ORPHAN`, `ZOMBIE`), and Apple `ProcessInfo.thermalState`.
+- `ferret advise --json` — deterministic, evidence-backed analysis of retained local monitor logs (`--since <hours>`, `--from <ms> --to <ms>`). Reports concurrent agent builds/tests, duplicate build/search CLIs, chronic GPU hogs, orphan/possible-leak workers, Spotlight churn, thermal spikes, and time-weighted workloads (`cpu_core_seconds`, `gpu_active_seconds`, `peak_gpu_percent`, `peak_rss_bytes`).
+- `ferret logs --last 5 --json` — retained sessions with eval-ready `hygiene` summary (`clean`, `max_thermal`, `thermal_throttling_risk`, `elevated_episodes`, `anomaly_counts`).
+- `ferret monitor status --json` — checks whether the opt-in read-only LaunchAgent (`com.ferret.monitor`) is running, its PID, disk usage (`<= 64 MiB`), and retained hours.
+
+## Interactive Commands (Human Terminal)
+
+- `ferret` or `ferret status` — live Mole-inspired TUI with frame-1 Time-Machine sparklines (`History`), `Tab` 24h Advisor + `Enter` live PID jump, `s` sort (`Heat`/`CPU`/`GPU`/`RAM`), `/` filter, `p` pause, `?` help overlay, `e` privacy-safe AI clipboard brief, and `Space → Delete → Enter` graceful stop.
+- `ferret monitor install [--interval 10]` — installs opt-in low-priority user LaunchAgent (`com.ferret.monitor`) running finite 24h read-only recording cycles (`0.0%` idle CPU, `~20 MiB` RAM).
+- `ferret monitor uninstall` — stops and removes `com.ferret.monitor` (preserves saved logs).
+- `ferret completion <zsh|bash|fish>` — prints native shell completion script.
+
+## Strict Trust & Safety Boundaries
+
+- Read-only by default: `status`, `record`, `logs`, `advise`, and `monitor` never signal or modify observed workloads.
+- Graceful stop requires explicit human confirmation in the TUI with full OS fingerprint revalidation (PID, start time, command, cwd, effective owner UID). `SIGKILL` is never used.
+- Protected targets (`WindowServer`, Docker/VMs, PID 0/1, Ferret itself, foreign-owner/system processes, `LIKELY`/`UNKNOWN`) are never actionable.
+- Telemetry honesty: CPU and IOKit GPU percentages are relative activity evidence, never exact per-process watts; memory leaks are strictly `POSSIBLE LEAK`, never `CONFIRMED LEAK`.
+- Privacy: Local journals (`~/Library/Logs/Ferret`, `0700`/`0600`, max `64 MiB` / `16` segments / `7` days) omit command arguments, full working directories, environment variables, and owner UIDs.
+
+## Documentation
+
+- Product contract: `docs/product-spec.md`
+- Diagnosis model: `docs/diagnosis-model.md`
+- Verification evidence: `docs/verification.md`
+- Agent skill: `skills/ferret/SKILL.md`

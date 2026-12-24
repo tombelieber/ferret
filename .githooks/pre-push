@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+unset GIT_DIR GIT_WORK_TREE GIT_COMMON_DIR GIT_INDEX_FILE GIT_PREFIX
+cd "$(git rev-parse --show-toplevel)"
+exec node tools/harness/bin/tom-harness.mts check --allow-cached

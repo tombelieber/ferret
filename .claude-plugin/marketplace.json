@@ -1,0 +1,14 @@
+{
+  "name": "ferret",
+  "owner": {
+    "name": "Tom Tang",
+    "url": "https://github.com/tombelieber"
+  },
+  "plugins": [
+    {
+      "name": "ferret",
+      "source": "./",
+      "description": "Diagnose Mac heat, IOKit GPU contention, runaway builds, and orphan AI agent workers with Ferret."
+    }
+  ]
+}

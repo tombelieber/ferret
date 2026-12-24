@@ -1,0 +1,7 @@
+{
+  "checkFastSec": 1.5,
+  "typecheckSec": 10,
+  "unitTestsSec": 10,
+  "e2eTotalSec": 20,
+  "maxPackageBuildsPerTestFile": 1
+}

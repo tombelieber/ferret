@@ -1,0 +1,13 @@
+{
+  "name": "ferret",
+  "version": "1.0.0",
+  "description": "Root-free macOS heat-source, IOKit GPU, and AI-agent workload X-Ray skill for Claude Code, Codex, and Cursor.",
+  "license": "MIT",
+  "author": {
+    "name": "Tom Tang",
+    "url": "https://github.com/tombelieber"
+  },
+  "repository": "https://github.com/tombelieber/ferret",
+  "keywords": ["macos", "performance", "gpu", "thermal", "telemetry", "ai-agents", "cli"],
+  "skills": ["./skills/ferret"]
+}

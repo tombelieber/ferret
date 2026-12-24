@@ -1,0 +1,10 @@
+{
+  "maxLines": 600,
+  "legacyBaselines": {
+    "src/advise.rs": 905,
+    "src/app.rs": 1208,
+    "src/gpu.rs": 630,
+    "src/logging/report.rs": 1146,
+    "src/monitor_service.rs": 634
+  }
+}

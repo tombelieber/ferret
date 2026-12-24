@@ -1,0 +1,219 @@
+{
+  "name": "ferret",
+  "sourceRoots": ["src", "tests", "tools"],
+  "excludeDirs": ["target", ".git", "tools/harness"],
+  "maxLines": 600,
+  "sizeRatchetFile": "tools/size-ratchet.json",
+  "sizeRatchetSkipTests": true,
+  "disallowCloudCi": true,
+  "docFreshness": {
+    "enabled": true,
+    "docs": ["AGENTS.md", "README.md", "docs/product-spec.md", "docs/verification.md"]
+  },
+  "privacy": {
+    "enabled": true
+  },
+  "cycles": {
+    "enabled": false
+  },
+  "harnessBudget": {
+    "enabled": true,
+    "budgetsFile": "tools/speed-budgets.json"
+  },
+  "integrity": {
+    "enabled": true,
+    "manifestPath": "tools/harness.manifest.json"
+  },
+  "budgets": {
+    "checkFastSec": 1.5,
+    "typecheckSec": 10,
+    "unitTestsSec": 10,
+    "e2eTotalSec": 20
+  },
+  "commands": {
+    "fast": "cargo fmt --check",
+    "typecheck": "cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo deny --offline check advisories bans licenses sources",
+    "test": "cargo test",
+    "e2e": "cargo run -- status --once --no-log"
+  },
+  "shards": {
+    "logging-advise": ["sh tools/cargo-shard.sh test --test logging --test advise"],
+    "recording-cli": ["sh tools/cargo-shard.sh test --test recording_cli --test live_collector --test thermal_state"],
+    "tui-control": ["sh tools/cargo-shard.sh test --test app_integration --test control --test dashboard_ui --test monitoring"],
+    "telemetry-attribution": ["sh tools/cargo-shard.sh test --lib --test attribution --test docker_context --test telemetry"]
+  },
+  "affectedRoutes": [
+    {
+      "pattern": "docs/**",
+      "checks": ["lint"]
+    },
+    {
+      "pattern": "README.md",
+      "checks": ["lint"]
+    },
+    {
+      "pattern": "AGENTS.md",
+      "checks": ["lint"]
+    },
+    {
+      "pattern": "src/logging/**",
+      "checks": ["lint", "typecheck", "test"],
+      "shards": ["logging-advise"]
+    },
+    {
+      "pattern": "tests/logging.rs",
+      "checks": ["lint", "typecheck", "test"],
+      "shards": ["logging-advise"]
+    },
+    {
+      "pattern": "src/advise.rs",
+      "checks": ["lint", "typecheck", "test"],
+      "shards": ["logging-advise"]
+    },
+    {
+      "pattern": "src/advise_format.rs",
+      "checks": ["lint", "typecheck", "test"],
+      "shards": ["logging-advise"]
+    },
+    {
+      "pattern": "src/history_hydrate.rs",
+      "checks": ["lint", "typecheck", "test"],
+      "shards": ["logging-advise", "tui-control"]
+    },
+    {
+      "pattern": "tests/advise.rs",
+      "checks": ["lint", "typecheck", "test"],
+      "shards": ["logging-advise"]
+    },
+    {
+      "pattern": "src/recording.rs",
+      "checks": ["lint", "typecheck", "test"],
+      "shards": ["recording-cli"]
+    },
+    {
+      "pattern": "src/monitor_service.rs",
+      "checks": ["lint", "typecheck", "test"],
+      "shards": ["recording-cli"]
+    },
+    {
+      "pattern": "tests/recording_cli.rs",
+      "checks": ["lint", "typecheck", "test"],
+      "shards": ["recording-cli"]
+    },
+    {
+      "pattern": "src/cli.rs",
+      "checks": ["lint", "typecheck", "test"],
+      "shards": ["recording-cli", "telemetry-attribution"]
+    },
+    {
+      "pattern": "src/completion.rs",
+      "checks": ["lint", "typecheck", "test"],
+      "shards": ["telemetry-attribution"]
+    },
+    {
+      "pattern": "src/tui/**",
+      "checks": ["lint", "typecheck", "test"],
+      "shards": ["tui-control"]
+    },
+    {
+      "pattern": "src/app.rs",
+      "checks": ["lint", "typecheck", "test"],
+      "shards": ["tui-control"]
+    },
+    {
+      "pattern": "src/render.rs",
+      "checks": ["lint", "typecheck", "test"],
+      "shards": ["tui-control"]
+    },
+    {
+      "pattern": "src/control.rs",
+      "checks": ["lint", "typecheck", "test"],
+      "shards": ["tui-control"]
+    },
+    {
+      "pattern": "tests/app_integration.rs",
+      "checks": ["lint", "typecheck", "test"],
+      "shards": ["tui-control"]
+    },
+    {
+      "pattern": "tests/control.rs",
+      "checks": ["lint", "typecheck", "test"],
+      "shards": ["tui-control"]
+    },
+    {
+      "pattern": "tests/dashboard_ui.rs",
+      "checks": ["lint", "typecheck", "test"],
+      "shards": ["tui-control"]
+    },
+    {
+      "pattern": "src/process.rs",
+      "checks": ["lint", "typecheck", "test"],
+      "shards": ["telemetry-attribution"]
+    },
+    {
+      "pattern": "src/process_classify.rs",
+      "checks": ["lint", "typecheck", "test"],
+      "shards": ["telemetry-attribution"]
+    },
+    {
+      "pattern": "src/macos_cpu.rs",
+      "checks": ["lint", "typecheck", "test"],
+      "shards": ["telemetry-attribution"]
+    },
+    {
+      "pattern": "src/gpu.rs",
+      "checks": ["lint", "typecheck", "test"],
+      "shards": ["telemetry-attribution"]
+    },
+    {
+      "pattern": "src/anomaly.rs",
+      "checks": ["lint", "typecheck", "test"],
+      "shards": ["telemetry-attribution"]
+    },
+    {
+      "pattern": "src/docker/**",
+      "checks": ["lint", "typecheck", "test"],
+      "shards": ["telemetry-attribution"]
+    },
+    {
+      "pattern": "src/launch_agents.rs",
+      "checks": ["lint", "typecheck", "test"],
+      "shards": ["telemetry-attribution"]
+    },
+    {
+      "pattern": "tests/attribution.rs",
+      "checks": ["lint", "typecheck", "test"],
+      "shards": ["telemetry-attribution"]
+    },
+    {
+      "pattern": "tests/docker_context.rs",
+      "checks": ["lint", "typecheck", "test"],
+      "shards": ["telemetry-attribution"]
+    },
+    {
+      "pattern": "tests/telemetry.rs",
+      "checks": ["lint", "typecheck", "test"],
+      "shards": ["telemetry-attribution"]
+    },
+    {
+      "pattern": "Cargo.toml",
+      "checks": ["lint", "typecheck", "test"],
+      "shards": ["logging-advise", "recording-cli", "tui-control", "telemetry-attribution"]
+    },
+    {
+      "pattern": "Cargo.lock",
+      "checks": ["lint", "typecheck", "test"],
+      "shards": ["logging-advise", "recording-cli", "tui-control", "telemetry-attribution"]
+    },
+    {
+      "pattern": "deny.toml",
+      "checks": ["lint", "typecheck", "test"],
+      "shards": ["logging-advise", "recording-cli", "tui-control", "telemetry-attribution"]
+    },
+    {
+      "pattern": "rust-toolchain.toml",
+      "checks": ["lint", "typecheck", "test"],
+      "shards": ["logging-advise", "recording-cli", "tui-control", "telemetry-attribution"]
+    }
+  ]
+}
