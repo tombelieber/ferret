@@ -1006,7 +1006,7 @@ fn sum_optional_gpu<'a>(samples: impl Iterator<Item = &'a ProcessSample>) -> Opt
     let mut found = false;
     for sample in samples {
         if let Some(gpu) = sample.gpu_percent.filter(|v| v.is_finite() && *v >= 0.0) {
-            total += gpu;
+            total = (total + gpu).min(100.0);
             found = true;
         }
     }

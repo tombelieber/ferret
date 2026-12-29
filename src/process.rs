@@ -229,7 +229,7 @@ pub fn attribute(samples: &[ProcessSample], docker: &DockerContext) -> Vec<HeatS
         }
         group.cpu_percent += sample.cpu_percent;
         if let Some(gpu) = sample.gpu_percent.filter(|v| v.is_finite() && *v >= 0.0) {
-            group.gpu_percent = Some(group.gpu_percent.unwrap_or(0.0) + gpu);
+            group.gpu_percent = Some((group.gpu_percent.unwrap_or(0.0) + gpu).min(100.0));
         }
         group.memory_bytes = group.memory_bytes.saturating_add(sample.memory_bytes);
         group.process_count += 1;

@@ -112,8 +112,13 @@ fn peaks(
         let Some(label) = process_label(row, name) else {
             continue;
         };
-        let Some(value) = row[metric].as_f64().filter(|v| v.is_finite() && *v >= 0.0) else {
+        let Some(raw_value) = row[metric].as_f64().filter(|v| v.is_finite() && *v >= 0.0) else {
             continue;
+        };
+        let value = if metric == "gpu_percent" {
+            raw_value.min(100.0)
+        } else {
+            raw_value
         };
         if require_positive && value <= 0.0 {
             continue;
@@ -153,7 +158,8 @@ fn record_anomalies(summary: &mut Summary, row: &Value, at: u64) -> (bool, bool)
             .unwrap_or(0.0);
         let gpu = proc_row["gpu_percent"]
             .as_f64()
-            .filter(|v| v.is_finite() && *v >= 0.0);
+            .filter(|v| v.is_finite() && *v >= 0.0)
+            .map(|v| v.min(100.0));
         let rss = proc_row["rss_bytes"].as_u64().unwrap_or(0);
         for tag in tags.iter().filter_map(Value::as_str) {
             let kind = clean(tag);
@@ -207,7 +213,8 @@ fn record_rss_series(summary: &mut Summary, row: &Value, at: u64) {
             .unwrap_or(0.0);
         let gpu = proc_row["gpu_percent"]
             .as_f64()
-            .filter(|v| v.is_finite() && *v >= 0.0);
+            .filter(|v| v.is_finite() && *v >= 0.0)
+            .map(|v| v.min(100.0));
         let key = (pid, start, name.clone());
         let entry = summary.rss_series.entry(key).or_insert_with(|| RssSeries {
             label: format!("{name} · PID {pid} · start {start}"),
@@ -361,7 +368,8 @@ fn record_episode(
             .unwrap_or(0.0);
         let gpu = src["gpu_percent"]
             .as_f64()
-            .filter(|v| v.is_finite() && *v >= 0.0);
+            .filter(|v| v.is_finite() && *v >= 0.0)
+            .map(|v| v.min(100.0));
         let entry = episode.sources.entry(label).or_default();
         entry.peak_cpu_percent = entry.peak_cpu_percent.max(cpu);
         if let Some(g) = gpu {

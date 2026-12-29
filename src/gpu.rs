@@ -50,8 +50,8 @@ impl GpuTracker {
 
     /// Computes per-process GPU active-time percentages since the previous sample.
     ///
-    /// Percentages are `(delta_gpu_ns / elapsed_wall_ns) * 100.0` derived from
-    /// macOS `IOAccelerator` user-client `accumulatedGPUTime` counters.
+    /// Percentages are `(delta_gpu_ns / elapsed_wall_ns) * 100.0` clamped to
+    /// `0.0..=100.0` (overlapping `IOAccelerator` queues can otherwise sum >100%).
     /// Counter rollbacks or PID-reuse transitions fail closed by omitting a value.
     pub fn update(
         &mut self,
@@ -75,9 +75,9 @@ impl GpuTracker {
                         continue;
                     }
                     let delta_ns = current_ns - previous_ns;
-                    let percent = (delta_ns as f64 / elapsed_ns) * 100.0;
-                    if percent.is_finite() && percent >= 0.0 {
-                        percentages.insert(key, percent);
+                    let raw_percent = (delta_ns as f64 / elapsed_ns) * 100.0;
+                    if raw_percent.is_finite() && raw_percent >= 0.0 {
+                        percentages.insert(key, raw_percent.min(100.0));
                     }
                 }
             }

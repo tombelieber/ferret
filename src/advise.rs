@@ -157,6 +157,11 @@ fn is_spotlight_name(name: &str) -> bool {
     )
 }
 
+fn is_window_server_label(label: &str) -> bool {
+    let lower = label.to_ascii_lowercase();
+    lower.contains("windowserver") || lower == "ui rendering" || lower == "shared ui rendering"
+}
+
 fn is_browser_label(label: &str) -> bool {
     let lower = label.to_ascii_lowercase();
     lower.contains("browser")
@@ -282,7 +287,8 @@ pub fn analyze_at(directory: &Path, filter: &AdviseFilter, now_ms: u64) -> io::R
                 .unwrap_or(0.0);
             let gpu = src["gpu_percent"]
                 .as_f64()
-                .filter(|v| v.is_finite() && *v >= 0.0);
+                .filter(|v| v.is_finite() && *v >= 0.0)
+                .map(|v| v.min(100.0));
             let rss = src["rss_bytes"].as_u64().unwrap_or(0);
 
             let entry = workloads.entry(label.clone()).or_default();
@@ -297,7 +303,7 @@ pub fn analyze_at(directory: &Path, filter: &AdviseFilter, now_ms: u64) -> io::R
                 entry.gpu_samples += 1;
                 entry.peak_gpu_percent = entry.peak_gpu_percent.max(g);
                 entry.gpu_active_seconds += (g / 100.0) * dt;
-                if g >= 25.0 && !label.contains("WindowServer") {
+                if g >= 25.0 && !is_window_server_label(&label) {
                     let g_entry = gpu_hot.entry(label.clone()).or_default();
                     g_entry.hot_samples += 1;
                     g_entry.gpu_active_seconds += (g / 100.0) * dt;

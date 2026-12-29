@@ -108,6 +108,7 @@ pub fn load_recent_history(directory: &Path) -> HydratedHistory {
             if let Some(g) = src["gpu_percent"]
                 .as_f64()
                 .filter(|v| v.is_finite() && *v >= 0.0)
+                .map(|v| v.min(100.0))
             {
                 per_source_gpu.entry(label.to_owned()).or_default().push(g);
             }

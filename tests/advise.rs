@@ -280,3 +280,42 @@ fn build_cli_duplicates_recommend_build_serialization_not_rg() {
         "build-only duplicates should not advise grep -> rg: {rec:?}"
     );
 }
+
+#[test]
+fn clamps_legacy_gpu_percent_and_excludes_ui_rendering_from_non_system_gpu_contention() {
+    let dir = TempDir::new("gpu-clamp");
+    let mut log = SessionLog::open(&dir.0).unwrap();
+    let base = 1_750_000_000_000_u64;
+    for i in 0..5_u64 {
+        log.append(json!({
+            "timestamp_ms": base + i * 10_000,
+            "thermal": "Nominal",
+            "sources": [
+                {"label": "UI rendering", "cpu_percent": 70.0, "gpu_percent": 994.5, "rss_bytes": 1024 * 1024 * 1024},
+                {"label": "Shared UI rendering", "cpu_percent": 60.0, "gpu_percent": 250.0, "rss_bytes": 1024 * 1024 * 1024}
+            ],
+            "processes": []
+        }))
+        .unwrap();
+    }
+    log.finish("duration_elapsed").unwrap();
+
+    let report = analyze_at(&dir.0, &AdviseFilter::default(), base + 60_000).unwrap();
+    let ids = finding_ids(&report);
+    assert!(
+        !ids.contains(&"chronic_gpu_contention"),
+        "UI rendering (WindowServer) must not be flagged as non-system GPU contention: {ids:?}"
+    );
+    let ui = report["workloads"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|w| w["label"] == "UI rendering")
+        .expect("UI rendering workload present");
+    assert_eq!(ui["peak_gpu_percent"].as_f64(), Some(100.0));
+    assert!(
+        ui["gpu_active_seconds"].as_f64().unwrap()
+            <= ui["observed_seconds"].as_f64().unwrap() + 0.1,
+        "clamped gpu_active_seconds must not exceed observed_seconds: {ui}"
+    );
+}
